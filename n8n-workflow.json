@@ -1,0 +1,71 @@
+{
+  "name": "AI Support Bot — Notifications & Logging",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-bot",
+        "responseMode": "onReceived",
+        "responseData": "allEntries"
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.question }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "name": "Filter Empty",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#support-logs",
+        "text": "📨 *Новый вопрос от @{{ $json.username }}*\n\n❓ {{ $json.question }}\n\n✅ {{ $json.answer }}",
+        "otherOptions": {}
+      },
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "sheetId": "your-google-sheet-id",
+        "range": "Logs!A:E",
+        "columns": "timestamp,user_id,username,question,answer",
+        "options": {}
+      },
+      "name": "Google Sheets Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [650, 400]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [{ "node": "Filter Empty", "type": "main", "index": 0 }]
+      ]
+    },
+    "Filter Empty": {
+      "main": [
+        [
+          { "node": "Slack Notification", "type": "main", "index": 0 },
+          { "node": "Google Sheets Log", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}
