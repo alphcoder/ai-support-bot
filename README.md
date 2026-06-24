@@ -1,3 +1,5 @@
+![Preview](preview.png)
+
 # 🤖 AI Support Bot
 
 Telegram-бот технической поддержки на **aiogram 3.x** + **OpenAI GPT-4o** с логированием через **n8n**.
